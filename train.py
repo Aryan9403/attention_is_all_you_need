@@ -14,7 +14,8 @@ def train():
         "data/train.en", "data/train.de", BATCH_SIZE
     )
     val_loader, _, _ = get_dataloader(
-        "data/val.en", "data/val.de", BATCH_SIZE, shuffle=False
+        "data/val.en", "data/val.de", BATCH_SIZE, shuffle=False,
+        src_vocab=src_vocab, tgt_vocab=tgt_vocab
     )
 
     print(f"Source vocab size: {len(src_vocab)}")

@@ -6,14 +6,14 @@ from vocab import build_vocab, encode
 
 
 class TranslationDataset(Dataset):
-    def __init__(self, src_path, tgt_path):
+    def __init__(self, src_path, tgt_path, src_vocab=None, tgt_vocab=None):
         with open(src_path, encoding="utf-8") as f:
             src_lines = f.readlines()
         with open(tgt_path, encoding="utf-8") as f:
             tgt_lines = f.readlines()
 
-        self.src_vocab = build_vocab(src_lines)
-        self.tgt_vocab = build_vocab(tgt_lines)
+        self.src_vocab = src_vocab if src_vocab is not None else build_vocab(src_lines)
+        self.tgt_vocab = tgt_vocab if tgt_vocab is not None else build_vocab(tgt_lines)
 
         self.src_encoded = [torch.tensor(encode(line.strip(), self.src_vocab)) for line in src_lines]
         self.tgt_encoded = [torch.tensor(encode(line.strip(), self.tgt_vocab)) for line in tgt_lines]
@@ -32,7 +32,7 @@ def collate_fn(batch):
     return src_padded, tgt_padded
 
 
-def get_dataloader(src_path, tgt_path, batch_size, shuffle=True):
-    dataset = TranslationDataset(src_path, tgt_path)
+def get_dataloader(src_path, tgt_path, batch_size, shuffle=True, src_vocab=None, tgt_vocab=None):
+    dataset = TranslationDataset(src_path, tgt_path, src_vocab=src_vocab, tgt_vocab=tgt_vocab)
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, collate_fn=collate_fn)
     return loader, dataset.src_vocab, dataset.tgt_vocab
