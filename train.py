@@ -76,6 +76,9 @@ def train():
         avg_val_loss = total_val_loss / len(val_loader)
         print(f"Epoch {epoch + 1}/{N_EPOCHS} — Train Loss: {avg_train_loss:.4f} | Val Loss: {avg_val_loss:.4f}")
 
+    torch.save({"model_state": model.state_dict(), "src_vocab": src_vocab, "tgt_vocab": tgt_vocab}, "checkpoint.pt")
+    print("Saved checkpoint.pt")
+
     return model, src_vocab, tgt_vocab
 
 

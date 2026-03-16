@@ -19,6 +19,8 @@ attention_is_all_you_need/
 ├── dataset.py      # TranslationDataset class + DataLoader setup
 ├── model.py        # Full Transformer architecture (classes)
 ├── train.py        # Training loop
+├── translate.py    # Inference, BLEU evaluation
+├── inference.py    # Ready-to-run inference script (loads checkpoint, translates)
 ├── requirements.txt
 └── data/           # WMT14 EN-DE data (not committed — see below)
     ├── train.en / train.de
@@ -33,7 +35,9 @@ attention_is_all_you_need/
 | `vocab.py` | `tokenize()`, `build_vocab()`, `encode()` — pure functions, no side effects |
 | `dataset.py` | `TranslationDataset(Dataset)` class, `collate_fn` for padding, `get_dataloader()` |
 | `model.py` | `PositionalEncoding`, `MultiHeadAttention`, `FeedForward`, `EncoderLayer`, `DecoderLayer`, `Encoder`, `Decoder`, `Transformer` |
-| `train.py` | Training loop — loads data, builds model, runs epochs with Adam + cross-entropy loss |
+| `train.py` | Training loop — loads data, builds model, runs epochs with Adam + cross-entropy loss. Saves `checkpoint.pt` on completion. |
+| `translate.py` | `translate_sentence` (greedy decoding), `compute_bleu` (corpus BLEU), `evaluate_bleu` (val set evaluation) |
+| `inference.py` | Load `checkpoint.pt` and translate a sentence — edit the `sentence` variable and run |
 
 ---
 
@@ -71,6 +75,16 @@ data/val.en    data/val.de
 
 ```bash
 python train.py
+```
+
+Saves `checkpoint.pt` on completion.
+
+## Inference
+
+Edit the `sentence` variable in `inference.py`, then run:
+
+```bash
+python inference.py
 ```
 
 ---
