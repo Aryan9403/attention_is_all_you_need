@@ -6,7 +6,7 @@ __pycache__/
 *.pyd
 
 # Data files (download separately)
-data/
+data_unzipped/
 
 # Model checkpoints
 *.pt

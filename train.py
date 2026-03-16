@@ -13,6 +13,14 @@ def train():
     train_loader, src_vocab, tgt_vocab = get_dataloader(
         "data/train.en", "data/train.de", BATCH_SIZE
     )
+    val_loader, _, _ = get_dataloader(
+        "data/val.en", "data/val.de", BATCH_SIZE, shuffle=False
+    )
+
+    print(f"Source vocab size: {len(src_vocab)}")
+    print(f"Target vocab size: {len(tgt_vocab)}")
+    print(f"Training batches: {len(train_loader)}")
+    print(f"Validation batches: {len(val_loader)}")
 
     model = Transformer(
         src_vocab_size=len(src_vocab),
@@ -25,14 +33,17 @@ def train():
         dropout=DROPOUT,
     ).to(device)
 
+    total_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    print(f"Total trainable parameters: {total_params:,}")
+
     optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE, betas=(0.9, 0.98), eps=1e-9)
     criterion = nn.CrossEntropyLoss(ignore_index=0)
 
     for epoch in range(N_EPOCHS):
         model.train()
-        total_loss = 0
+        total_train_loss = 0
 
-        for src, tgt in train_loader:
+        for batch_idx, (src, tgt) in enumerate(train_loader):
             src, tgt = src.to(device), tgt.to(device)
             tgt_in = tgt[:, :-1]   # decoder input  (drop <eos>)
             tgt_out = tgt[:, 1:]   # expected output (drop <sos>)
@@ -43,10 +54,29 @@ def train():
             optimizer.zero_grad()
             loss.backward()
             optimizer.step()
-            total_loss += loss.item()
+            total_train_loss += loss.item()
 
-        print(f"Epoch {epoch + 1}/{N_EPOCHS} — Loss: {total_loss / len(train_loader):.4f}")
+            if (batch_idx + 1) % 100 == 0:
+                print(f"  Epoch {epoch + 1} | Batch {batch_idx + 1}/{len(train_loader)} — Loss: {loss.item():.4f}")
+
+        avg_train_loss = total_train_loss / len(train_loader)
+
+        model.eval()
+        total_val_loss = 0
+        with torch.no_grad():
+            for src, tgt in val_loader:
+                src, tgt = src.to(device), tgt.to(device)
+                tgt_in = tgt[:, :-1]
+                tgt_out = tgt[:, 1:]
+                logits = model(src, tgt_in)
+                loss = criterion(logits.reshape(-1, logits.size(-1)), tgt_out.reshape(-1))
+                total_val_loss += loss.item()
+
+        avg_val_loss = total_val_loss / len(val_loader)
+        print(f"Epoch {epoch + 1}/{N_EPOCHS} — Train Loss: {avg_train_loss:.4f} | Val Loss: {avg_val_loss:.4f}")
+
+    return model, src_vocab, tgt_vocab
 
 
 if __name__ == "__main__":
-    train()
+    model, src_vocab, tgt_vocab = train()

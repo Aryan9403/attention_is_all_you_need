@@ -19,6 +19,7 @@ attention_is_all_you_need/
 ├── dataset.py      # TranslationDataset class + DataLoader setup
 ├── model.py        # Full Transformer architecture (classes)
 ├── train.py        # Training loop
+├── translate.py    # Inference, BLEU evaluation
 ├── requirements.txt
 └── data/           # WMT14 EN-DE data (not committed — see below)
     ├── train.en / train.de
@@ -34,6 +35,7 @@ attention_is_all_you_need/
 | `dataset.py` | `TranslationDataset(Dataset)` class, `collate_fn` for padding, `get_dataloader()` |
 | `model.py` | `PositionalEncoding`, `MultiHeadAttention`, `FeedForward`, `EncoderLayer`, `DecoderLayer`, `Encoder`, `Decoder`, `Transformer` |
 | `train.py` | Training loop — loads data, builds model, runs epochs with Adam + cross-entropy loss |
+| `translate.py` | `translate_sentence` (greedy decoding), `compute_bleu` (corpus BLEU), `evaluate_bleu` (val set evaluation) |
 
 ---
 
@@ -98,4 +100,11 @@ python train.py
 
 ```python
 !python train.py
+```
+
+6. After training, run inference and BLEU evaluation with `translate.py`:
+
+```python
+from translate import evaluate_bleu
+evaluate_bleu(model, "data/val.en", "data/val.de", src_vocab, tgt_vocab, device)
 ```
