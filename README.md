@@ -113,3 +113,20 @@ python inference.py
 ```python
 !python train.py
 ```
+
+6. Download the checkpoint — Colab runtimes are temporary, so save `checkpoint.pt` before the session ends:
+
+```python
+from google.colab import files
+files.download("checkpoint.pt")
+```
+
+Save it to your local project root if you want to run inference locally later.
+
+7. Run inference in Colab — edit the `sentence` variable as needed in `inference.py`, then:
+
+```python
+!python inference.py
+```
+
+To run locally instead: place `checkpoint.pt` in the project root and run `python inference.py`.
